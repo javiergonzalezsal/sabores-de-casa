@@ -80,48 +80,11 @@ def construir_pdf(resumen: dict[str, Any], generado: datetime | None = None) -> 
     story.append(Spacer(1, 10))
 
     k = resumen["kpis"]
-    kpi_tabla = Table(
-        [
-            ["VENTA", "GANANCIA", "PIEZAS", "MARGEN"],
-            [
-                fmt_mxn(k["venta"]["valor"]),
-                fmt_mxn(k["ganancia"]["valor"]),
-                fmt_entero(int(k["piezas"]["valor"])),
-                fmt_pct(k["margen"]["valor"]),
-            ],
-            [
-                f"{fmt_delta_pct(k['venta']['delta_pct'])} vs anterior",
-                f"{fmt_delta_pct(k['ganancia']['delta_pct'])} vs anterior",
-                f"{fmt_delta_pct(k['piezas']['delta_pct'])} vs anterior",
-                f"{fmt_delta_pct(k['margen']['delta_pct'])} vs anterior",
-            ],
-        ],
-        colWidths=[4.5 * cm] * 4,
-    )
-    kpi_cmds = [
-        ("BACKGROUND", (0, 0), (-1, -1), FONDO_KPI),
-        ("BOX", (0, 0), (-1, -1), 0.8, NARANJA),
-        ("INNERGRID", (0, 0), (-1, -1), 0.3, LINEA),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTNAME", (0, 1), (-1, 1), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, 0), 8),
-        ("FONTSIZE", (0, 1), (-1, 1), 13),
-        ("FONTSIZE", (0, 2), (-1, 2), 8),
-        ("TEXTCOLOR", (0, 0), (-1, 0), MUTE),
-        ("TEXTCOLOR", (0, 1), (-1, 1), CAFE),
-        ("TEXTCOLOR", (0, 2), (-1, 2), MUTE),
-        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("TOPPADDING", (0, 0), (-1, -1), 6),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-    ]
-    for i, clave in enumerate(("venta", "ganancia", "piezas", "margen")):
-        if k[clave]["caida"]:
-            kpi_cmds.append(("TEXTCOLOR", (i, 2), (i, 2), ROJO))
-            kpi_cmds.append(("FONTNAME", (i, 2), (i, 2), "Helvetica-Bold"))
-    kpi_tabla.setStyle(TableStyle(kpi_cmds))
-    story.append(kpi_tabla)
-    story.append(Spacer(1, 12))
+    story.append(_tabla_kpis_dinero(k))
+    story.append(Spacer(1, 6))
+    story.append(_tabla_kpis_resto(k))
+    story.append(Paragraph("Inversión: costo de lo vendido en el periodo.", estilos["pie_grafica"]))
+    story.append(Spacer(1, 10))
 
     periodo_corto = etiqueta_periodo(resumen)
     grafica = resumen.get("grafica") or {"titulo": "Venta", "filas": [], "leyenda_pico": "Pico", "leyenda_resto": "Resto"}
@@ -272,6 +235,77 @@ def construir_pdf(resumen: dict[str, Any], generado: datetime | None = None) -> 
 
     doc.build(story, onFirstPage=_encabezado, onLaterPages=_encabezado)
     return buf.getvalue()
+
+
+def _kpi_cmds_base(claves: tuple[str, ...], k: dict[str, Any], filas_valor: int = 1) -> list:
+    cmds = [
+        ("BACKGROUND", (0, 0), (-1, -1), FONDO_KPI),
+        ("BOX", (0, 0), (-1, -1), 0.8, NARANJA),
+        ("INNERGRID", (0, 0), (-1, -1), 0.3, LINEA),
+        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+        ("FONTNAME", (0, 1), (-1, filas_valor), "Helvetica-Bold"),
+        ("FONTSIZE", (0, 0), (-1, 0), 8),
+        ("FONTSIZE", (0, 1), (-1, filas_valor), 14),
+        ("FONTSIZE", (0, filas_valor + 1), (-1, filas_valor + 1), 8),
+        ("TEXTCOLOR", (0, 0), (-1, 0), MUTE),
+        ("TEXTCOLOR", (0, 1), (-1, filas_valor), CAFE),
+        ("TEXTCOLOR", (0, filas_valor + 1), (-1, filas_valor + 1), MUTE),
+        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("TOPPADDING", (0, 0), (-1, -1), 7),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
+    ]
+    fila_delta = filas_valor + 1
+    for i, clave in enumerate(claves):
+        if k[clave]["caida"]:
+            cmds.append(("TEXTCOLOR", (i, fila_delta), (i, fila_delta), ROJO))
+            cmds.append(("FONTNAME", (i, fila_delta), (i, fila_delta), "Helvetica-Bold"))
+    return cmds
+
+
+def _tabla_kpis_dinero(k: dict[str, Any]) -> Table:
+    claves = ("venta", "inversion", "ganancia")
+    tabla = Table(
+        [
+            ["VENTA", "INVERSIÓN", "GANANCIA"],
+            [
+                fmt_mxn(k["venta"]["valor"]),
+                fmt_mxn(k["inversion"]["valor"]),
+                fmt_mxn(k["ganancia"]["valor"]),
+            ],
+            [
+                f"{fmt_delta_pct(k['venta']['delta_pct'])} vs anterior",
+                f"{fmt_delta_pct(k['inversion']['delta_pct'])} vs anterior",
+                f"{fmt_delta_pct(k['ganancia']['delta_pct'])} vs anterior",
+            ],
+        ],
+        colWidths=[6 * cm] * 3,
+    )
+    cmds = _kpi_cmds_base(claves, k)
+    cmds.append(("BACKGROUND", (1, 1), (1, 1), HexColor("#efe0d0")))
+    cmds.append(("TEXTCOLOR", (1, 1), (1, 1), CAFE))
+    tabla.setStyle(TableStyle(cmds))
+    return tabla
+
+
+def _tabla_kpis_resto(k: dict[str, Any]) -> Table:
+    claves = ("piezas", "margen")
+    tabla = Table(
+        [
+            ["PIEZAS", "MARGEN"],
+            [
+                fmt_entero(int(k["piezas"]["valor"])),
+                fmt_pct(k["margen"]["valor"]),
+            ],
+            [
+                f"{fmt_delta_pct(k['piezas']['delta_pct'])} vs anterior",
+                f"{fmt_delta_pct(k['margen']['delta_pct'])} vs anterior",
+            ],
+        ],
+        colWidths=[9 * cm] * 2,
+    )
+    tabla.setStyle(TableStyle(_kpi_cmds_base(claves, k)))
+    return tabla
 
 
 def _estilos() -> dict[str, ParagraphStyle]:

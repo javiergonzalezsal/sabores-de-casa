@@ -177,11 +177,13 @@ def filtrar(
 
 def _totales(comandas: list[Comanda]) -> dict[str, float]:
     venta = sum(c.venta for c in comandas)
+    inversion = sum(c.costo_total for c in comandas)
     ganancia = sum(c.ganancia for c in comandas)
     piezas = sum(c.cantidad for c in comandas)
     margen = (ganancia / venta * 100.0) if venta else 0.0
     return {
         "venta": venta,
+        "inversion": inversion,
         "ganancia": ganancia,
         "piezas": float(piezas),
         "margen": margen,
@@ -557,6 +559,7 @@ def resumen_periodo(
 
     kpis = {
         "venta": _delta(t_act["venta"], t_ant["venta"]),
+        "inversion": _delta(t_act["inversion"], t_ant["inversion"]),
         "ganancia": _delta(t_act["ganancia"], t_ant["ganancia"]),
         "piezas": _delta(t_act["piezas"], t_ant["piezas"]),
         "margen": _delta(t_act["margen"], t_ant["margen"]),

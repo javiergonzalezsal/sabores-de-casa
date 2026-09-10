@@ -41,6 +41,14 @@
       {{ data.kpis.venta.delta_pct | delta }} vs {{ data.etiqueta_comparacion }}
     </p>
   </article>
+  <article class="kpi kpi-inversion">
+    <p class="kpi-label">Inversión</p>
+    <p class="kpi-valor">{{ data.kpis.inversion.valor | mxn }}</p>
+    <p class="kpi-delta {% if data.kpis.inversion.caida %}caida{% endif %}">
+      {{ data.kpis.inversion.delta_pct | delta }} vs {{ data.etiqueta_comparacion }}
+    </p>
+    <p class="kpi-ayuda">Costo de lo vendido en el periodo</p>
+  </article>
   <article class="kpi">
     <p class="kpi-label">Ganancia</p>
     <p class="kpi-valor">{{ data.kpis.ganancia.valor | mxn }}</p>

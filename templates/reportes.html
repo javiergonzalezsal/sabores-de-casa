@@ -43,6 +43,12 @@
     <p class="kpi-valor">{{ data.kpis.venta.valor | mxn }}</p>
     <p class="kpi-delta {% if data.kpis.venta.caida %}caida{% endif %}">{{ data.kpis.venta.delta_pct | delta }}</p>
   </article>
+  <article class="kpi kpi-inversion">
+    <p class="kpi-label">Inversión</p>
+    <p class="kpi-valor">{{ data.kpis.inversion.valor | mxn }}</p>
+    <p class="kpi-delta {% if data.kpis.inversion.caida %}caida{% endif %}">{{ data.kpis.inversion.delta_pct | delta }}</p>
+    <p class="kpi-ayuda">Costo de lo vendido en el periodo</p>
+  </article>
   <article class="kpi">
     <p class="kpi-label">Ganancia</p>
     <p class="kpi-valor">{{ data.kpis.ganancia.valor | mxn }}</p>
@@ -64,7 +70,7 @@
   <h2>Qué incluye el PDF</h2>
   <ul class="lista-pdf">
     <li>Periodo {{ data.nav_periodo.titulo if data.nav_periodo else (data.inicio ~ ' a ' ~ data.fin) }} · {{ data.inicio }} a {{ data.fin }} · vs {{ data.etiqueta_comparacion }}</li>
-    <li>Venta, ganancia, piezas y margen (los mismos del tablero)</li>
+    <li>Venta, inversión, ganancia, piezas y margen (los mismos del tablero)</li>
     <li>Gráfica de {{ data.grafica.titulo | lower }}{% if data.periodo != 'dia' %} y venta por hora del periodo{% endif %}</li>
     <li>Más vendidos en pesos (gráfica) y ranking de más / menos vendidos</li>
     <li>Conocimiento del periodo y una acción concreta</li>
