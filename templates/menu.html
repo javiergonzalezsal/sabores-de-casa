@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block subtitulo %}{% if ver_costos %}Precios, costos y margen{% else %}Nombre y precio de venta{% endif %}{% endblock %}
+{% block contenido %}
+{% if not ver_costos %}
+<p class="ayuda">Consulta de trabajo. Caja no ve costos ni ganancia.</p>
+<div class="platillos-grid consulta">
+  {% for p in platillos %}
+  <article class="platillo-btn estatico">
+    <span class="platillo-cat">{{ p.categoria }}</span>
+    <span class="platillo-nombre">{{ p.nombre }}</span>
+    <span class="platillo-precio">{{ p.precio_venta | mxn }}</span>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="panel">
+  <table class="tabla">
+    <thead>
+      <tr>
+        <th>Platillo</th>
+        <th>Categoría</th>
+        <th>Precio</th>
+        <th>Costo</th>
+        <th>Ganancia</th>
+        <th>Margen</th>
+        <th>Estado</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in platillos %}
+      <tr class="{% if not p.activo %}fila-inactiva{% endif %}">
+        <td>{{ p.nombre }}</td>
+        <td>{{ p.categoria }}</td>
+        <td>{{ p.precio_venta | mxn }}</td>
+        <td>{{ p.costo | mxn }}</td>
+        <td>{{ p.ganancia_unitaria | mxn }}</td>
+        <td>{{ p.margen | pct }}</td>
+        <td>{% if p.activo %}En venta{% else %}Retirado{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="ayuda">Para agregar, cambiar precio o retirar un platillo, usa <a href="/decisiones">Decisiones</a>.</p>
+{% endif %}
+{% endblock %}

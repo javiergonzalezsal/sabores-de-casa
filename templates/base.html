@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ titulo }} · Sabores de Casa</title>
+  <link rel="stylesheet" href="/static/css/estilo.css?v=nav-periodo">
+</head>
+<body class="app-body">
+  <aside class="barra-lado">
+    <div class="marca-lado">
+      <span class="marca-kicker">Sabores</span>
+      <strong>de Casa</strong>
+    </div>
+    <nav class="nav">
+      {% for href, etiqueta, clave in nav %}
+      <a class="nav-item {% if activo == clave %}activo{% endif %}" href="{{ href }}">{{ etiqueta }}</a>
+      {% endfor %}
+    </nav>
+    <a class="nav-item nav-clave" href="/contrasena">Cambiar clave</a>
+  </aside>
+
+  <div class="marco">
+    <header class="barra-top">
+      <div>
+        <h1 class="titulo-pagina">{{ titulo }}</h1>
+        <p class="subtitulo-pagina">{% block subtitulo %}{% endblock %}</p>
+      </div>
+      <div class="usuario-top">
+        <div class="usuario-meta">
+          <span class="usuario-nombre">{{ usuario.nombre }}</span>
+          <span class="rol-badge rol-{{ rol }}">{{ rol }}</span>
+        </div>
+        <a class="btn btn-salida" href="/logout">Cerrar sesión</a>
+      </div>
+    </header>
+
+    <main class="contenido">
+      {% if flash %}
+      <div class="aviso aviso-{{ flash.tipo }}" role="status">{{ flash.texto }}</div>
+      {% endif %}
+      {% block contenido %}{% endblock %}
+    </main>
+  </div>
+  <script src="/static/js/fecha.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

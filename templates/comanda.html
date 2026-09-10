@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block subtitulo %}Alta rápida de ventas · el costo se toma del menú{% endblock %}
+{% block contenido %}
+<div class="comanda-layout">
+  <section class="panel comanda-menu">
+    <div class="chips" id="chips-cat">
+      <button type="button" class="chip activo" data-cat="todos">Todos</button>
+      {% for cat in categorias %}
+      <button type="button" class="chip" data-cat="{{ cat }}">{{ cat }}</button>
+      {% endfor %}
+    </div>
+    <div class="platillos-grid" id="grid-platillos">
+      {% for p in platillos %}
+      <button type="button"
+              class="platillo-btn"
+              data-id="{{ p.id }}"
+              data-nombre="{{ p.nombre }}"
+              data-precio="{{ p.precio_venta }}"
+              data-cat="{{ p.categoria }}">
+        <span class="platillo-cat">{{ p.categoria }}</span>
+        <span class="platillo-nombre">{{ p.nombre }}</span>
+        <span class="platillo-precio">{{ p.precio_venta | mxn }}</span>
+      </button>
+      {% endfor %}
+    </div>
+    <p class="vacio" id="sin-categoria" hidden>No hay platillos en esta categoría</p>
+  </section>
+
+  <section class="panel comanda-ticket">
+    <h2>Registrar</h2>
+    <form method="post" action="/comanda" id="form-comanda">
+      <input type="hidden" name="platillo_id" id="platillo_id" required>
+      <p class="seleccion" id="seleccion-texto">Elige un platillo a la izquierda</p>
+      <p class="seleccion-precio" id="seleccion-precio"></p>
+
+      <label>Cantidad</label>
+      <div class="stepper">
+        <button type="button" class="btn btn-suave btn-step" data-step="-1" aria-label="Menos">−</button>
+        <input id="cantidad" name="cantidad" type="number" min="1" max="50" value="1" required>
+        <button type="button" class="btn btn-suave btn-step" data-step="1" aria-label="Más">+</button>
+      </div>
+
+      <label>Pago</label>
+      <div class="pagos">
+        <label class="pago"><input type="radio" name="metodo_pago" value="Efectivo" checked> Efectivo</label>
+        <label class="pago"><input type="radio" name="metodo_pago" value="Tarjeta"> Tarjeta</label>
+        <label class="pago"><input type="radio" name="metodo_pago" value="Transferencia"> Transferencia</label>
+      </div>
+
+      <div class="hora-fila">
+        <div>
+          <label for="fecha">Día</label>
+          <input id="fecha" name="fecha" type="date" value="{{ fecha_actual }}">
+        </div>
+        <div>
+          <label for="hora">Hora</label>
+          <input id="hora" name="hora" type="time" value="{{ hora_actual }}">
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-principal btn-ancho btn-grande" id="btn-registrar" disabled>
+        Registrar comanda
+      </button>
+    </form>
+  </section>
+</div>
+
+<section class="panel">
+  <h2>Últimas de hoy</h2>
+  <table class="tabla">
+    <thead>
+      <tr>
+        <th>Hora</th>
+        <th>Platillo</th>
+        <th>Cant.</th>
+        <th>Total</th>
+        <th>Pago</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in recientes %}
+      <tr>
+        <td>{{ c.hora }}</td>
+        <td>{{ c.nombre_platillo }}</td>
+        <td>{{ c.cantidad }}</td>
+        <td>{{ c.venta | mxn }}</td>
+        <td>{{ c.metodo_pago }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="vacio">Aún no hay comandas hoy.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/comanda.js?v=filtro-cat"></script>
+{% endblock %}

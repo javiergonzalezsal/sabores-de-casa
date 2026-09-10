@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar · Sabores de Casa</title>
+  <link rel="stylesheet" href="/static/css/estilo.css">
+</head>
+<body class="login-body">
+  <main class="login-caja">
+    <p class="marca-kicker">Sistema gerencial de ventas</p>
+    <h1 class="marca">Sabores de Casa</h1>
+    <p class="login-sub">Uso interno · esta computadora</p>
+
+    {% if error %}
+    <div class="aviso aviso-error" role="alert">{{ error }}</div>
+    {% endif %}
+    {% if flash %}
+    <div class="aviso aviso-{{ flash.tipo }}" role="status">{{ flash.texto }}</div>
+    {% endif %}
+
+    <form method="post" action="/login" class="login-form" autocomplete="off">
+      <label for="usuario">Usuario</label>
+      <input id="usuario" name="usuario" type="text" required autofocus
+             value="{{ usuario_intento or '' }}" spellcheck="false">
+
+      <label for="password">Contraseña</label>
+      <input id="password" name="password" type="password" required>
+
+      <button type="submit" class="btn btn-principal btn-ancho">Entrar</button>
+    </form>
+  </main>
+</body>
+</html>

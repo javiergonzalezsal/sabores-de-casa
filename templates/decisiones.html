@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block subtitulo %}Alta, retiro o ajuste de precio · el cambio se ve en caja y en reportes nuevos{% endblock %}
+{% block contenido %}
+<section class="panel">
+  <h2>Agregar platillo</h2>
+  <p class="ayuda">Queda activo de inmediato. El costo lo usa el sistema; caja no lo ve ni lo edita.</p>
+  <form class="form-alta" method="post" action="/decisiones/alta" autocomplete="off">
+    <div class="campo-nombre">
+      <label for="alta-nombre">Nombre</label>
+      <input id="alta-nombre" name="nombre" type="text" maxlength="80" required
+             value="{{ form_alta.nombre or '' }}" spellcheck="true">
+    </div>
+    <div>
+      <label for="alta-categoria">Categoría</label>
+      <select id="alta-categoria" name="categoria" required>
+        <option value="" {% if not form_alta.categoria %}selected{% endif %}>Elige…</option>
+        {% for cat in categorias %}
+        <option value="{{ cat }}" {% if form_alta.categoria == cat %}selected{% endif %}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="alta-precio">Precio de venta</label>
+      <input id="alta-precio" name="precio_venta" type="number" min="0" max="9999" step="0.5" required
+             value="{{ form_alta.precio_venta or '' }}">
+    </div>
+    <div>
+      <label for="alta-costo">Costo de ingredientes</label>
+      <input id="alta-costo" name="costo" type="number" min="0" max="9999" step="0.5" required
+             value="{{ form_alta.costo or '' }}">
+    </div>
+    <div class="campo-boton">
+      <button class="btn btn-principal btn-grande" type="submit">Agregar</button>
+    </div>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>Menú en venta</h2>
+  <p class="ayuda">Las comandas ya capturadas no cambian. El precio y el retiro aplican a las siguientes ventas.</p>
+  <table class="tabla">
+    <thead>
+      <tr>
+        <th>Platillo</th>
+        <th>Precio</th>
+        <th>Costo</th>
+        <th>Margen</th>
+        <th>Nuevo precio</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in platillos %}
+      <tr id="platillo-{{ p.id }}" class="{% if not p.activo %}fila-inactiva{% endif %}{% if alta_id == p.id %} fila-nueva{% endif %}">
+        <td>
+          {{ p.nombre }}
+          {% if not p.activo %}<span class="tag-retiro">retirado</span>{% endif %}
+        </td>
+        <td>{{ p.precio_venta | mxn }}</td>
+        <td>{{ p.costo | mxn }}</td>
+        <td>{{ p.margen | pct }}</td>
+        <td>
+          {% if p.activo %}
+          <form class="fila-form" method="post" action="/decisiones/precio">
+            <input type="hidden" name="platillo_id" value="{{ p.id }}">
+            <input type="number" name="precio_venta" min="1" max="9999" step="0.5" value="{{ '%.2f'|format(p.precio_venta) }}" required>
+            <button class="btn btn-suave" type="submit">Ajustar</button>
+          </form>
+          {% else %}
+          —
+          {% endif %}
+        </td>
+        <td>
+          {% if p.activo %}
+          <form method="post" action="/decisiones/retirar" onsubmit="return confirm('¿Retirar {{ p.nombre }} del menú de venta?');">
+            <input type="hidden" name="platillo_id" value="{{ p.id }}">
+            <button class="btn btn-peligro" type="submit">Retirar</button>
+          </form>
+          {% else %}
+          <form method="post" action="/decisiones/reactivar">
+            <input type="hidden" name="platillo_id" value="{{ p.id }}">
+            <button class="btn btn-suave" type="submit">Reactivar</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="panel">
+  <h2>Historial de decisiones</h2>
+  <table class="tabla">
+    <thead>
+      <tr>
+        <th>Fecha</th>
+        <th>Hora</th>
+        <th>Tipo</th>
+        <th>Detalle</th>
+        <th>Quién</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for d in historial %}
+      <tr>
+        <td>{{ d.fecha }}</td>
+        <td>{{ d.hora }}</td>
+        <td>{{ d.tipo.replace('_', ' ') }}</td>
+        <td>{{ d.detalle }}</td>
+        <td>{{ d.usuario }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="vacio">Todavía no hay decisiones registradas.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
+{% block scripts %}
+{% if alta_id %}
+<script>
+  (function () {
+    var fila = document.getElementById("platillo-{{ alta_id }}");
+    if (fila) fila.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  })();
+</script>
+{% endif %}
+{% endblock %}

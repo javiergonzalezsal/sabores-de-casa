@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block subtitulo %}Pulso del negocio · comparado con {{ data.etiqueta_comparacion }}{% endblock %}
+{% block contenido %}
+<section class="filtros">
+  <div class="tabs" role="tablist">
+    <a class="tab {% if data.periodo == 'dia' %}activo{% endif %}" href="/tablero?periodo=dia&fecha={{ fecha }}">Día</a>
+    <a class="tab {% if data.periodo == 'semana' %}activo{% endif %}" href="/tablero?periodo=semana&fecha={{ fecha }}">Semana</a>
+    <a class="tab {% if data.periodo == 'mes' %}activo{% endif %}" href="/tablero?periodo=mes&fecha={{ fecha }}">Mes</a>
+  </div>
+  <form class="filtro-fecha" method="get" action="/tablero">
+    <input type="hidden" name="periodo" value="{{ data.periodo }}">
+    <label for="fecha">Fecha</label>
+    <span class="caja-fecha">
+      <input id="fecha" class="fecha-control" type="date" name="fecha" value="{{ fecha }}"
+             max="{{ ahora.date().isoformat() }}" autocomplete="off" inputmode="none">
+    </span>
+    <button class="btn btn-suave" type="submit">Ver</button>
+  </form>
+  {% if data.nav_periodo %}
+  <nav class="nav-periodo" aria-label="Cambiar periodo">
+    {% if data.nav_periodo.puede_prev %}
+    <a class="btn btn-suave btn-periodo" href="/tablero?periodo={{ data.periodo }}&fecha={{ data.nav_periodo.prev_fecha }}">‹ Anterior</a>
+    {% else %}
+    <span class="btn btn-suave btn-periodo desactivado" aria-disabled="true">‹ Anterior</span>
+    {% endif %}
+    <p class="nav-periodo-titulo">{{ data.nav_periodo.titulo }}</p>
+    {% if data.nav_periodo.puede_siguiente %}
+    <a class="btn btn-principal btn-periodo" href="/tablero?periodo={{ data.periodo }}&fecha={{ data.nav_periodo.next_fecha }}">Siguiente ›</a>
+    {% else %}
+    <span class="btn btn-suave btn-periodo desactivado" aria-disabled="true">Siguiente ›</span>
+    {% endif %}
+  </nav>
+  {% endif %}
+</section>
+
+<section class="kpis" aria-label="Indicadores">
+  <article class="kpi">
+    <p class="kpi-label">Venta</p>
+    <p class="kpi-valor">{{ data.kpis.venta.valor | mxn }}</p>
+    <p class="kpi-delta {% if data.kpis.venta.caida %}caida{% endif %}">
+      {{ data.kpis.venta.delta_pct | delta }} vs {{ data.etiqueta_comparacion }}
+    </p>
+  </article>
+  <article class="kpi">
+    <p class="kpi-label">Ganancia</p>
+    <p class="kpi-valor">{{ data.kpis.ganancia.valor | mxn }}</p>
+    <p class="kpi-delta {% if data.kpis.ganancia.caida %}caida{% endif %}">
+      {{ data.kpis.ganancia.delta_pct | delta }} vs {{ data.etiqueta_comparacion }}
+    </p>
+  </article>
+  <article class="kpi">
+    <p class="kpi-label">Piezas</p>
+    <p class="kpi-valor">{{ data.kpis.piezas.valor | entero }}</p>
+    <p class="kpi-delta {% if data.kpis.piezas.caida %}caida{% endif %}">
+      {{ data.kpis.piezas.delta_pct | delta }} vs {{ data.etiqueta_comparacion }}
+    </p>
+  </article>
+  <article class="kpi">
+    <p class="kpi-label">Margen</p>
+    <p class="kpi-valor">{{ data.kpis.margen.valor | pct }}</p>
+    <p class="kpi-delta {% if data.kpis.margen.caida %}caida{% endif %}">
+      {{ data.kpis.margen.delta_pct | delta }} vs {{ data.etiqueta_comparacion }}
+    </p>
+  </article>
+</section>
+
+<section class="rejilla-3">
+  <article class="panel">
+    <h2>Más vendidos</h2>
+    <ol class="ranking">
+      {% for item in data.ranking.mas_vendidos %}
+      <li>
+        <span class="rk-nombre">{{ item.nombre }}</span>
+        <span class="rk-meta">{{ item.piezas | entero }} pzas · {{ item.venta | mxn }}</span>
+      </li>
+      {% else %}
+      <li class="vacio">Sin ventas en el periodo.</li>
+      {% endfor %}
+    </ol>
+  </article>
+  <article class="panel">
+    <h2>Menos vendidos</h2>
+    <ol class="ranking">
+      {% for item in data.ranking.menos_vendidos %}
+      <li>
+        <span class="rk-nombre">{{ item.nombre }}</span>
+        <span class="rk-meta">{{ item.piezas | entero }} pzas · {{ item.venta | mxn }}</span>
+      </li>
+      {% else %}
+      <li class="vacio">Sin datos.</li>
+      {% endfor %}
+    </ol>
+  </article>
+  <article class="panel">
+    <h2>Más utilidad</h2>
+    <ol class="ranking">
+      {% for item in data.ranking.mas_utilidad %}
+      <li>
+        <span class="rk-nombre">{{ item.nombre }}</span>
+        <span class="rk-meta">{{ item.ganancia | mxn }} · {{ item.piezas | entero }} pzas</span>
+      </li>
+      {% else %}
+      <li class="vacio">Sin datos.</li>
+      {% endfor %}
+    </ol>
+  </article>
+</section>
+
+<section class="panel panel-grafica">
+  <div class="panel-cabeza">
+    <h2>{{ data.grafica.titulo }}</h2>
+    <p class="leyenda-grafica">
+      <span class="punto pico"></span> {{ data.grafica.leyenda_pico }}
+      <span class="punto resto"></span> {{ data.grafica.leyenda_resto }}
+    </p>
+  </div>
+  <div class="lienzo">
+    <canvas id="grafica-periodo" aria-label="{{ data.grafica.titulo }}"></canvas>
+  </div>
+</section>
+
+<section class="conocimiento">
+  <h2>Conocimiento del periodo</h2>
+  <div class="notas">
+    {% for nota in data.conocimiento.notas %}
+    <article class="nota">
+      <p class="nota-label">{{ nota.titulo }}</p>
+      <p class="nota-dato">{{ nota.dato }}</p>
+      <p class="nota-texto">{{ nota.texto }}</p>
+    </article>
+    {% endfor %}
+  </div>
+  <article class="accion">
+    <p class="nota-label">Qué hacer</p>
+    <p class="accion-texto">{{ data.conocimiento.accion }}</p>
+  </article>
+</section>
+
+<script id="datos-grafica" type="application/json">{{ data.grafica | tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/chart.umd.min.js"></script>
+<script src="/static/js/tablero.js"></script>
+{% endblock %}

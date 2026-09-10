@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block subtitulo %}Mismo contenido del tablero, listo para imprimir o guardar{% endblock %}
+{% block contenido %}
+<section class="filtros">
+  <div class="tabs">
+    <a class="tab {% if data.periodo == 'dia' %}activo{% endif %}" href="/reportes?periodo=dia&fecha={{ fecha }}">Día</a>
+    <a class="tab {% if data.periodo == 'semana' %}activo{% endif %}" href="/reportes?periodo=semana&fecha={{ fecha }}">Semana</a>
+    <a class="tab {% if data.periodo == 'mes' %}activo{% endif %}" href="/reportes?periodo=mes&fecha={{ fecha }}">Mes</a>
+  </div>
+  <form class="filtro-fecha" method="get" action="/reportes">
+    <input type="hidden" name="periodo" value="{{ data.periodo }}">
+    <label for="fecha">Fecha</label>
+    <span class="caja-fecha">
+      <input id="fecha" class="fecha-control" type="date" name="fecha" value="{{ fecha }}"
+             max="{{ ahora.date().isoformat() }}" autocomplete="off" inputmode="none">
+    </span>
+    <button class="btn btn-suave" type="submit">Ver</button>
+  </form>
+  {% if data.nav_periodo %}
+  <nav class="nav-periodo" aria-label="Cambiar periodo">
+    {% if data.nav_periodo.puede_prev %}
+    <a class="btn btn-suave btn-periodo" href="/reportes?periodo={{ data.periodo }}&fecha={{ data.nav_periodo.prev_fecha }}">‹ Anterior</a>
+    {% else %}
+    <span class="btn btn-suave btn-periodo desactivado" aria-disabled="true">‹ Anterior</span>
+    {% endif %}
+    <p class="nav-periodo-titulo">{{ data.nav_periodo.titulo }}</p>
+    {% if data.nav_periodo.puede_siguiente %}
+    <a class="btn btn-principal btn-periodo" href="/reportes?periodo={{ data.periodo }}&fecha={{ data.nav_periodo.next_fecha }}">Siguiente ›</a>
+    {% else %}
+    <span class="btn btn-suave btn-periodo desactivado" aria-disabled="true">Siguiente ›</span>
+    {% endif %}
+  </nav>
+  {% endif %}
+  <div class="acciones-pdf">
+    <a class="btn btn-principal" href="/reportes/pdf?periodo={{ data.periodo }}&fecha={{ fecha }}&ver=1" target="_blank" rel="noopener">Ver PDF</a>
+    <a class="btn btn-suave" href="/reportes/pdf?periodo={{ data.periodo }}&fecha={{ fecha }}">Descargar PDF</a>
+  </div>
+</section>
+
+<section class="kpis kpis-compactos">
+  <article class="kpi">
+    <p class="kpi-label">Venta</p>
+    <p class="kpi-valor">{{ data.kpis.venta.valor | mxn }}</p>
+    <p class="kpi-delta {% if data.kpis.venta.caida %}caida{% endif %}">{{ data.kpis.venta.delta_pct | delta }}</p>
+  </article>
+  <article class="kpi">
+    <p class="kpi-label">Ganancia</p>
+    <p class="kpi-valor">{{ data.kpis.ganancia.valor | mxn }}</p>
+    <p class="kpi-delta {% if data.kpis.ganancia.caida %}caida{% endif %}">{{ data.kpis.ganancia.delta_pct | delta }}</p>
+  </article>
+  <article class="kpi">
+    <p class="kpi-label">Piezas</p>
+    <p class="kpi-valor">{{ data.kpis.piezas.valor | entero }}</p>
+    <p class="kpi-delta {% if data.kpis.piezas.caida %}caida{% endif %}">{{ data.kpis.piezas.delta_pct | delta }}</p>
+  </article>
+  <article class="kpi">
+    <p class="kpi-label">Margen</p>
+    <p class="kpi-valor">{{ data.kpis.margen.valor | pct }}</p>
+    <p class="kpi-delta {% if data.kpis.margen.caida %}caida{% endif %}">{{ data.kpis.margen.delta_pct | delta }}</p>
+  </article>
+</section>
+
+<section class="panel">
+  <h2>Qué incluye el PDF</h2>
+  <ul class="lista-pdf">
+    <li>Periodo {{ data.nav_periodo.titulo if data.nav_periodo else (data.inicio ~ ' a ' ~ data.fin) }} · {{ data.inicio }} a {{ data.fin }} · vs {{ data.etiqueta_comparacion }}</li>
+    <li>Venta, ganancia, piezas y margen (los mismos del tablero)</li>
+    <li>Gráfica de {{ data.grafica.titulo | lower }}{% if data.periodo != 'dia' %} y venta por hora del periodo{% endif %}</li>
+    <li>Más vendidos en pesos (gráfica) y ranking de más / menos vendidos</li>
+    <li>Conocimiento del periodo y una acción concreta</li>
+  </ul>
+  <p class="accion-texto">{{ data.conocimiento.accion }}</p>
+</section>
+{% endblock %}
