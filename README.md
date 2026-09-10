@@ -19,6 +19,8 @@ Sabores de Casa resuelve las dos puntas en una sola aplicación web local:
 
 El costo del platillo sale del menú; caja no lo escribe. El cambio de precio o el retiro se refleja en las ventas **siguientes**, no reescribe el historial.
 
+**Inversión** = suma del costo de lo vendido en el periodo (cantidad × costo congelado en cada comanda). No se captura a mano. Sale en Tablero, Reportes y PDF, con el mismo número. Relación: venta − inversión ≈ ganancia. **Caja no ve inversión ni costos.**
+
 ---
 
 ## Pantallas
@@ -26,10 +28,10 @@ El costo del platillo sale del menú; caja no lo escribe. El cambio de precio o 
 | Pantalla | Quién la usa | Qué se ve |
 |----------|--------------|-----------|
 | **Entrar** | Gerente y caja | Usuario y contraseña. Sin sesión no hay pantallas de negocio. |
-| **Tablero** | Solo gerente | KPIs de venta, ganancia, piezas y margen; comparación vs el periodo anterior; más/menos vendidos y más utilidad; gráfica por hora o por día; notas del periodo y una acción concreta. Filtro Día / Semana / Mes. |
+| **Tablero** | Solo gerente | KPIs de venta, **inversión**, ganancia, piezas y margen; comparación vs el periodo anterior; más/menos vendidos y más utilidad; gráfica por hora o por día; notas del periodo y una acción concreta. Filtro Día / Semana / Mes. |
 | **Comanda** | Gerente y caja | Alta rápida: elige platillo, cantidad y pago (efectivo, tarjeta, transferencia). El costo se toma del menú. |
 | **Menú** | Ambos (con distinto detalle) | Caja ve nombre y precio. Gerente ve además costo, ganancia, margen y si está retirado. |
-| **Reportes** | Solo gerente | Los mismos números del tablero, listos para **ver PDF** o **descargar PDF**. |
+| **Reportes** | Solo gerente | Los mismos números del tablero (incluida la inversión), listos para **ver PDF** o **descargar PDF**. |
 | **Decisiones** | Solo gerente | Alta de platillo, retiro/reactivación y ajuste de precio. Queda historial en la base. |
 | **Cambiar clave** | Cada quien la suya | Mínimo 8 caracteres. El gerente no administra la clave de caja. |
 
@@ -169,7 +171,7 @@ El `.db` local, el secreto de sesión y los CSV de respaldo **no van a Git**. El
 app/              Rutas, login, control de rol, arranque FastAPI
 modelos/          Platillo, comanda, usuario, decisión
 persistencia/     SQLite, consultas, semilla de demostración
-analisis/         KPIs, ranking, hora pico, insights (el HTML no calcula ventas)
+analisis/         KPIs (venta, inversión, ganancia, piezas, margen), ranking, hora pico, insights (el HTML no calcula ventas)
 reportes/         PDF (reportlab) y gráficas (matplotlib)
 templates/        Pantallas Jinja2 (login, tablero, comanda, menú, reportes, decisiones)
 static/           CSS y Chart.js local
@@ -193,7 +195,7 @@ Detalle del flujo: [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
 
 **Gráficas Día / Semana / Mes.** El gerente no piensa en “datetime range”: piensa en el turno de hoy, la semana y el mes. El tablero y el PDF usan el mismo filtro y los mismos números, para que lo que se ve en pantalla sea lo que se imprime.
 
-**Costo fuera de caja.** El margen es decisión de gerencia. Caja solo cobra. Precio y costo se congelan en la comanda: un ajuste posterior no reescribe el pasado.
+**Costo fuera de caja.** El margen es decisión de gerencia. Caja solo cobra. Precio y costo se congelan en la comanda: un ajuste posterior no reescribe el pasado. La **inversión** del periodo es la suma de esos costos; caja no la ve.
 
 **PDF en la PC.** reportlab + matplotlib, sin servicios externos. Chart.js también va embebido, así el sistema queda usable al 100 % offline después de instalar.
 
@@ -226,7 +228,7 @@ Si alguien lo expone a internet, deja de ser el diseño previsto (sesión sin HT
 2. **Reportes** → Día / Semana / Mes y una fecha.
 3. **Ver PDF** o **Descargar PDF**.
 
-Incluye KPIs, gráficas, ranking, conocimiento del periodo y una acción. Las gráficas del PDF se dibujan en la computadora.
+Incluye KPIs (venta, inversión, ganancia, piezas y margen), gráficas, ranking, conocimiento del periodo y una acción. La inversión del PDF es la misma que en pantalla. Las gráficas se dibujan en la computadora.
 
 ---
 
