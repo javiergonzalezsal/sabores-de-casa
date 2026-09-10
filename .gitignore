@@ -1,0 +1,56 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+.env
+.env.*
+!.env.example
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# Sistema operativo e IDE
+Thumbs.db
+Desktop.ini
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*~
+
+# Datos locales, secretos de sesión y bases en uso
+datos/sabores_casa.db
+datos/sabores_casa.db-*
+datos/*.db
+datos/*.db-wal
+datos/*.db-shm
+datos/secreto_sesion.txt
+datos/*.tmp
+datos/comandas.csv
+datos/usuarios.csv
+datos/decisiones.csv
+datos/platillos.csv
+
+# PDFs generados al usar el sistema
+reportes_exportados/
+*.pdf
+
+# Copias locales de los Word (la versión del repo vive en docs/)
+/Manual_Sabores_de_Casa.docx
+/Herramientas_Sabores_de_Casa.docx
+
+# Temporales
+*.tmp
+*.bak
+*.log
+*.sid
